@@ -1,0 +1,53 @@
+# Baut die Startseite täglich neu: Repos einsammeln, Apps fotografieren, veröffentlichen.
+# Sofort auslösen: Actions > Startseite aktualisieren > Run workflow
+name: Startseite aktualisieren
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: startseite
+
+jobs:
+  aktualisieren:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.seite.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/aktualisieren.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          mkdir _site
+          cp -r index.html stil.css lochstreifen.js symbol.svg schrift bilder _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: seite
+        uses: actions/deploy-pages@v4
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Aktivität im Repo ab.
+      - name: Zeitplan wach halten
+        run: |
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 2592000 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Zeitplan wach halten"
+            git push
+          fi

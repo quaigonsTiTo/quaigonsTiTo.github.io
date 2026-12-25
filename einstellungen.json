@@ -1,0 +1,17 @@
+{
+  "ausblenden": [],
+  "projekte": {
+    "knotenlehre": {
+      "teaser": "Seemannsknoten für den Segeltörn lernen: ansehen, am echten Tau mitmachen, frei üben. Läuft auch ohne Internet.",
+      "klicks": ["Mit dem ersten Knoten beginnen"]
+    },
+    "hirnblitz": {
+      "teaser": "Quiz für Handy und Beamer, mit Fragenkatalogen zu Klima, Segeltörn und mehr.",
+      "klicks": ["Später"]
+    },
+    "zuse-z3": {
+      "teaser": "Simulation der Zuse Z3 von 1941. Fertige Programme vom Lochstreifen starten oder eigene schreiben.",
+      "klicks": ["Netz EIN"]
+    }
+  }
+}
